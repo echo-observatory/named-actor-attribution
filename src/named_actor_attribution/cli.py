@@ -1,4 +1,4 @@
-"""Command line: `naa new`, `naa apply`, `naa check`, `naa rehash`, `naa export`, `naa page`, `naa split`,
+"""Command line: `naa new`, `naa apply`, `naa check`, `naa rehash`, `naa page`, `naa split`,
 `naa runs`, `naa cut`, `naa adapt`, `naa misscheck`."""
 
 from __future__ import annotations
@@ -35,10 +35,6 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("rehash", help="accept a deliberate change to a document's text")
     p.add_argument("files", nargs="+", type=Path)
-
-    p = sub.add_parser("export", help="write documents as JSONL records with offsets")
-    p.add_argument("files", nargs="+", type=Path)
-    p.add_argument("--out", type=Path, help="output file (default: standard output)")
 
     p = sub.add_parser("page", help="build a copy of the annotation page with documents built in, to send to annotators")
     p.add_argument("files", nargs="+", type=Path)
@@ -109,7 +105,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--force", action="store_true", help="check again a document that already has miss-check-by")
 
     args = parser.parse_args(argv)
-    commands = {"misscheck": _misscheck, "runs": _runs, "cut": _cut, "assign-splits": _assign_splits, "agreement": _agreement, "evaluate": _evaluate, "validate": _validate, "prototypes": _prototypes, "review": _review, "adapt": _adapt, "new": _new, "apply": _apply, "check": _check, "rehash": _rehash, "export": _export, "page": _page, "split": _split}
+    commands = {"misscheck": _misscheck, "runs": _runs, "cut": _cut, "assign-splits": _assign_splits, "agreement": _agreement, "evaluate": _evaluate, "validate": _validate, "prototypes": _prototypes, "review": _review, "adapt": _adapt, "new": _new, "apply": _apply, "check": _check, "rehash": _rehash, "page": _page, "split": _split}
     return commands[args.command](args)
 
 
@@ -195,23 +191,6 @@ def _check(args) -> int:
 def _rehash(args) -> int:
     for path in args.files:
         path.write_text(markup.rehash(path.read_text(encoding="utf-8")), encoding="utf-8")
-    return 0
-
-
-def _export(args) -> int:
-    lines = []
-    for path in args.files:
-        try:
-            doc = _read(path)
-        except markup.MarkupError as e:
-            print(f"{path}: error: {e}", file=sys.stderr)
-            return 1
-        lines.append(json.dumps(markup.to_record(doc), ensure_ascii=False))
-    out = "\n".join(lines) + "\n"
-    if args.out:
-        args.out.write_text(out, encoding="utf-8")
-    else:
-        sys.stdout.write(out)
     return 0
 
 
