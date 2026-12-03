@@ -170,21 +170,10 @@ def test_rehash_changes_only_the_hash():
     assert markup.rehash(broken) == src
 
 
-def test_record():
-    rec = markup.to_record(lab())
-    assert rec["segments"][0] == {
-        "segment_id": "G1", "speaker_id": "S1", "speaker": "Anna Berg", "start": 43, "end": 65,
-        "text": "The equipment is ready", "detection_level": "D1", "reference_level": "R3", "note": None}
-    assert rec["distractors"][0]["type"] == "unnamed_source"
-    assert [x["reason"] for x in rec["exclusions"]] == ["joint", "boilerplate"]
-    assert all(rec["text"][x["start"]:x["end"]] == x["text"] for x in rec["exclusions"])
-    assert all(rec["text"][s["start"]:s["end"]] == s["text"] for s in rec["segments"])
-
-
 # --- Command line ------------------------------------------------------------
 
 
-def test_cli_new_check_export(tmp_path, capsys):
+def test_cli_new_check(tmp_path):
     text = "Anna Berg said it works. 🧀 & <done>\n\nThe end."
     corpus = tmp_path / "some-corpus" / "articles.jsonl"
     corpus.parent.mkdir()
@@ -198,11 +187,6 @@ def test_cli_new_check_export(tmp_path, capsys):
 
     assert cli.main(["check", str(path)]) == 0
     assert cli.main(["new", str(corpus), "43", "--out", str(out)]) == 1
-
-    capsys.readouterr()
-    assert cli.main(["export", str(LAB)]) == 0
-    rec = json.loads(capsys.readouterr().out)
-    assert rec["doc_id"] == "invented-lab" and len(rec["segments"]) == 4
 
 
 def test_cli_check_fails_on_errors(tmp_path):

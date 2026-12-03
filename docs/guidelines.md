@@ -2,7 +2,7 @@
 
 Version 1, 20 November 2026. For everyone who annotates: the drafting model, reviewers, and second annotators.
 The rules come from the [specification](specification.md) (§2–§5); when the two disagree, the specification wins, and this file is fixed.
-The examples are invented. Real ones, five per tier from the dataset's `dev` split, are in [`prototypes.md`](prototypes.md).
+The examples are invented. Real ones, five per tier from the dataset's `dev` split, are in [`prototypes.md`](../prototypes.md).
 
 ## Principles
 
@@ -21,7 +21,7 @@ How we approach the labelling. The rules below apply them; when a case isn't cov
 Mark every stretch of text that expresses what a **named actor** said, wrote, believes, thinks, fears, wants or intends, and say which actor it belongs to.
 Everything you don't mark means "not attributed to a named actor": narration, the author's own voice, unnamed sources, documents.
 
-Files are in the [markup format](docs/markup.md). You work with three spans and a speaker list:
+Files are in the [markup format](../build/markup.md). You work with three spans and a speaker list:
 
 - `<seg speaker="S1">…</seg>`: an attributed segment;
 - `<dis type="…">…</dis>`: a distractor, text a careless system might attribute but shouldn't;

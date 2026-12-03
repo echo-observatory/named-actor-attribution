@@ -1,4 +1,4 @@
-"""Command line: `naa new`, `naa apply`, `naa check`, `naa rehash`, `naa export`, `naa page`, `naa split`,
+"""Command line: `naa new`, `naa apply`, `naa check`, `naa rehash`, `naa page`, `naa split`,
 `naa runs`, `naa cut`, `naa adapt`, `naa misscheck`."""
 
 from __future__ import annotations
@@ -22,10 +22,10 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("new", help="create blank documents from a JSONL corpus, ready to annotate")
     p.add_argument("corpus", type=Path, help="JSONL file with one article per line, with `id` and `text` fields")
     p.add_argument("ids", nargs="+", help="ids of the articles to create documents for")
-    p.add_argument("--out", type=Path, default=Path("annotations"), help="folder to write to (default: annotations/)")
+    p.add_argument("--out", type=Path, default=Path("build/annotations"), help="folder to write to (default: build/annotations/)")
     p.add_argument("--source", help="name of the corpus (default: the corpus file's folder name)")
 
-    p = sub.add_parser("apply", help="annotate a document from a draft that quotes each span (docs/drafting.md)")
+    p = sub.add_parser("apply", help="annotate a document from a draft that quotes each span (build/drafting.md)")
     p.add_argument("file", type=Path, help="the document to annotate; its speakers and spans are replaced")
     p.add_argument("draft", type=Path, help="the draft, as JSON")
 
@@ -36,10 +36,6 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("rehash", help="accept a deliberate change to a document's text")
     p.add_argument("files", nargs="+", type=Path)
 
-    p = sub.add_parser("export", help="write documents as JSONL records with offsets")
-    p.add_argument("files", nargs="+", type=Path)
-    p.add_argument("--out", type=Path, help="output file (default: standard output)")
-
     p = sub.add_parser("page", help="build a copy of the annotation page with documents built in, to send to annotators")
     p.add_argument("files", nargs="+", type=Path)
     p.add_argument("--out", type=Path, required=True, help="the HTML file to write")
@@ -47,31 +43,31 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("split", help="split a file saved with the page's \"Save all\" into one file per document")
     p.add_argument("bundle", type=Path)
-    p.add_argument("--out", type=Path, default=Path("annotations"), help="folder to write to (default: annotations/)")
+    p.add_argument("--out", type=Path, default=Path("build/annotations"), help="folder to write to (default: build/annotations/)")
     p.add_argument("--force", action="store_true", help="overwrite files that exist and differ")
 
     p = sub.add_parser("runs", help="list documents' paragraphs with their words, segments and exclusions, to choose cuts")
     p.add_argument("files", nargs="+", type=Path)
 
-    p = sub.add_parser("cut", help="build items from cut lists (docs/cutting.md), check them and report their tiers")
+    p = sub.add_parser("cut", help="build items from cut lists (build/cutting.md), check them and report their tiers")
     p.add_argument("cuts", nargs="+", type=Path, help="cut lists, as JSON")
-    p.add_argument("--documents", type=Path, default=Path("annotations"), help="folder of the documents (default: annotations/)")
+    p.add_argument("--documents", type=Path, default=Path("build/annotations"), help="folder of the documents (default: build/annotations/)")
     p.add_argument("--corpus", type=Path, action="append", default=[], help="corpus JSONL, for each item's source details (repeatable)")
     p.add_argument("--out", type=Path, help="write the items here, as JSONL")
     p.add_argument("--page", type=Path, help="also build an annotation page holding the items, to read them")
     p.add_argument("--splits", type=Path, help="the split of each source document (from assign-splits), to fill each item's split")
-    p.add_argument("--agreement", type=Path, help="the agreement sample (agreement.json, with agreement/items.jsonl next to it), to fill each item's second annotator")
+    p.add_argument("--agreement", type=Path, help="the agreement sample (build/agreement/sample.json, with items.jsonl next to it), to fill each item's second annotator")
 
     p = sub.add_parser("assign-splits", help="assign source documents to dev or test at random, meeting the minimums of spec §9")
     p.add_argument("cuts", nargs="+", type=Path, help="cut lists, as JSON")
-    p.add_argument("--documents", type=Path, default=Path("annotations"), help="folder of the documents (default: annotations/)")
-    p.add_argument("--out", type=Path, default=Path("splits.json"), help="the file to write (default: splits.json)")
+    p.add_argument("--documents", type=Path, default=Path("build/annotations"), help="folder of the documents (default: build/annotations/)")
+    p.add_argument("--out", type=Path, default=Path("build/splits.json"), help="the file to write (default: build/splits.json)")
     p.add_argument("--dev-share", type=float, default=0.2, help="chance that a document goes to dev (default: 0.2)")
 
     p = sub.add_parser("agreement", help="draw the agreement sample (spec §7) and build a blank page of its items")
     p.add_argument("cuts", nargs="+", type=Path, help="cut lists, as JSON")
-    p.add_argument("--documents", type=Path, default=Path("annotations"), help="folder of the documents (default: annotations/)")
-    p.add_argument("--out", type=Path, default=Path("agreement.json"), help="the sample's item ids (default: agreement.json)")
+    p.add_argument("--documents", type=Path, default=Path("build/annotations"), help="folder of the documents (default: build/annotations/)")
+    p.add_argument("--out", type=Path, default=Path("build/agreement/sample.json"), help="the sample's item ids (default: build/agreement/sample.json)")
     p.add_argument("--page", type=Path, required=True, help="the blank annotation page to build for the second annotator")
     p.add_argument("--share", type=float, default=0.2, help="share of each tier (default: 0.2)")
     p.add_argument("--minimum", type=int, default=5, help="items per tier at least (default: 5)")
@@ -79,28 +75,28 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("review", help="record the review of items saved from an item page, and put corrections back into their documents")
     p.add_argument("files", nargs="+", type=Path, help="item files or bundles saved from the page built by `naa cut --page`")
-    p.add_argument("--documents", type=Path, default=Path("annotations"), help="folder of the documents (default: annotations/)")
-    p.add_argument("--cuts", type=Path, default=Path("cuts"), help="folder of the cut lists (default: cuts/)")
+    p.add_argument("--documents", type=Path, default=Path("build/annotations"), help="folder of the documents (default: build/annotations/)")
+    p.add_argument("--cuts", type=Path, default=Path("build/cuts"), help="folder of the cut lists (default: build/cuts/)")
 
     p = sub.add_parser("evaluate", help="score a system's output, or a second annotator's, against the gold (docs/evaluation.md)")
     p.add_argument("items", type=Path, help="the gold items, as JSONL (from naa cut --out)")
     p.add_argument("predictions", type=Path, help="the output to score: JSONL in the format of spec §6, or markup saved from the annotation page")
-    p.add_argument("--only", type=Path, help="score only these items: a JSON file with an `items` list of ids, such as agreement.json")
+    p.add_argument("--only", type=Path, help="score only these items: a JSON file with an `items` list of ids, such as build/agreement/sample.json")
     p.add_argument("--split", choices=("dev", "test"), help="score only the items of this split")
     p.add_argument("--out", type=Path, help="write the table per tier here, as CSV")
 
     p = sub.add_parser("validate", help="run the acceptance checks of spec §10 on the items; exit 1 if any fails")
     p.add_argument("items", type=Path, help="the items, as JSONL (from naa cut --splits … --out)")
-    p.add_argument("--agreement", type=Path, default=Path("agreement.json"), help="the agreement sample (default: agreement.json)")
+    p.add_argument("--agreement", type=Path, default=Path("build/agreement/sample.json"), help="the agreement sample (default: build/agreement/sample.json)")
 
     p = sub.add_parser("prototypes", help="write the prototypes: 5 dev items per tier, as plain text and annotated (spec §4)")
     p.add_argument("items", type=Path, help="the items, as JSONL")
     p.add_argument("chosen", type=Path, help="the ids of the prototypes by tier, as JSON")
     p.add_argument("--out", type=Path, default=Path("prototypes.md"), help="the file to write (default: prototypes.md)")
 
-    p = sub.add_parser("adapt", help="create an adapted passage as a document of its own (docs/cutting.md)")
+    p = sub.add_parser("adapt", help="create an adapted passage as a document of its own (build/cutting.md)")
     p.add_argument("draft", type=Path, help="the adaptation, as JSON")
-    p.add_argument("--documents", type=Path, default=Path("annotations"), help="folder of the documents (default: annotations/)")
+    p.add_argument("--documents", type=Path, default=Path("build/annotations"), help="folder of the documents (default: build/annotations/)")
     p.add_argument("--force", action="store_true", help="overwrite the adapted document if it exists")
 
     p = sub.add_parser("misscheck", help="ask a second model for missed segments and doubts; flags go into the documents")
@@ -109,7 +105,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--force", action="store_true", help="check again a document that already has miss-check-by")
 
     args = parser.parse_args(argv)
-    commands = {"misscheck": _misscheck, "runs": _runs, "cut": _cut, "assign-splits": _assign_splits, "agreement": _agreement, "evaluate": _evaluate, "validate": _validate, "prototypes": _prototypes, "review": _review, "adapt": _adapt, "new": _new, "apply": _apply, "check": _check, "rehash": _rehash, "export": _export, "page": _page, "split": _split}
+    commands = {"misscheck": _misscheck, "runs": _runs, "cut": _cut, "assign-splits": _assign_splits, "agreement": _agreement, "evaluate": _evaluate, "validate": _validate, "prototypes": _prototypes, "review": _review, "adapt": _adapt, "new": _new, "apply": _apply, "check": _check, "rehash": _rehash, "page": _page, "split": _split}
     return commands[args.command](args)
 
 
@@ -143,7 +139,7 @@ def _read(path: Path) -> markup.Document:
     return markup.parse(path.read_text(encoding="utf-8"))
 
 
-PAGE = Path(__file__).resolve().parents[2] / "annotator" / "annotator.html"
+PAGE = Path(__file__).resolve().parents[2] / "build" / "annotator" / "annotator.html"
 EMBED = '<script type="application/json" id="embedded-documents">[]</script>'
 
 
@@ -195,23 +191,6 @@ def _check(args) -> int:
 def _rehash(args) -> int:
     for path in args.files:
         path.write_text(markup.rehash(path.read_text(encoding="utf-8")), encoding="utf-8")
-    return 0
-
-
-def _export(args) -> int:
-    lines = []
-    for path in args.files:
-        try:
-            doc = _read(path)
-        except markup.MarkupError as e:
-            print(f"{path}: error: {e}", file=sys.stderr)
-            return 1
-        lines.append(json.dumps(markup.to_record(doc), ensure_ascii=False))
-    out = "\n".join(lines) + "\n"
-    if args.out:
-        args.out.write_text(out, encoding="utf-8")
-    else:
-        sys.stdout.write(out)
     return 0
 
 
@@ -301,7 +280,7 @@ def _cut(args) -> int:
     second, sampled = None, {}
     if args.agreement:
         second = json.loads(args.agreement.read_text(encoding="utf-8")).get("annotator")
-        record = args.agreement.with_suffix("") / "items.jsonl"
+        record = args.agreement.parent / "items.jsonl"
         sampled = {i["item_id"]: i["text"] for i in map(json.loads, record.read_text(encoding="utf-8").splitlines())}
     all_items, failed, ranges, flags, stale = [], False, [], {}, []
     for path in args.cuts:

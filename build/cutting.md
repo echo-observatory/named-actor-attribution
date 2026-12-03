@@ -4,7 +4,7 @@ Drafted documents are cut into the dataset's items: short passages, each with it
 
 ## Cut lists
 
-One JSON file per document, in [`cuts/`](../cuts/), names the passages to keep, each by its first and last words:
+One JSON file per document, in [`cuts/`](cuts/), names the passages to keep, each by its first and last words:
 
 ```json
 {"document": "global-voices-cheese-181-705184", "items": [
@@ -67,7 +67,7 @@ The document records its source and the edit (`adapted-from`, `source-start`, `s
 ## Output
 
 ```bash
-uv run naa cut cuts/*.json --corpus ../obs-test-datasets/global-voices-cheese-181/articles.jsonl \
+uv run naa cut build/cuts/*.json --corpus ../obs-test-datasets/global-voices-cheese-181/articles.jsonl \
   --out items.jsonl --page items.html
 ```
 
@@ -81,7 +81,7 @@ uv run naa cut cuts/*.json --corpus ../obs-test-datasets/global-voices-cheese-18
 
 A person reviews every item, not the documents (spec §7). In the item page:
 
-- Check the segments, their speakers and canonical names, and the distractors, as in a document (see the [guidelines](../guidelines.md)). Levels are not reviewed.
+- Check the segments, their speakers and canonical names, and the distractors, as in a document (see the [guidelines](../docs/guidelines.md)). Levels are not reviewed.
 - An item may not hold an exclusion: to leave text out, mark it as an exclusion anyway, and the item is cut again around it.
 - Mark the item `reviewed`, with your name, and save. "Save all" saves every item in one file.
 

@@ -1,14 +1,16 @@
 # Agreement between two annotators
 
-The agreement of spec §7, step 4. On 25 November 2026, a second annotator, Andreas, labelled 80 items from their plain text, with a short codebook: 20% of each tier, at least 5 items, listed in [`agreement.json`](../agreement.json).
+The agreement of spec §7, step 4. On 25 November 2026, a second annotator, Andreas, labelled 80 items from their plain text, with a short codebook: 20% of each tier, at least 5 items.
 
 | File | Content |
 | --- | --- |
+| `sample.json` | The ids of the 80 items, and how they were drawn (`naa agreement`) |
+| `codebook.md` | The instructions the second annotator worked from |
 | `items.jsonl` | The gold of the 80 items, as it was when they were scored. Credits are in each item's `attribution_line` |
 | `second-annotator.xml` | The second annotator's labels, unchanged |
 
 ```bash
-uv run naa evaluate agreement/items.jsonl agreement/second-annotator.xml
+uv run naa evaluate build/agreement/items.jsonl build/agreement/second-annotator.xml
 ```
 
 ## Results
@@ -31,4 +33,4 @@ Scored on the first pass, before any adjudication, with the metrics of spec §8.
 
 ## Adjudication
 
-20 items had a disagreement. 11 were settled by the codebook, in favour of the gold. 7 were dropped, as ambiguous or wrong: 2 held a nested attribution to a named actor. 2 turned on the name of the speaker: 1 was renamed as the text has it ("Iranian government"), 1 was kept. A sweep of all the items for the same patterns then dropped 12 more, cut 2 again and renamed 1 speaker. The cut lists give the reason of each dropped item, and the [guidelines](../guidelines.md) the rules decided.
+20 items had a disagreement. 11 were settled by the codebook, in favour of the gold. 7 were dropped, as ambiguous or wrong: 2 held a nested attribution to a named actor. 2 turned on the name of the speaker: 1 was renamed as the text has it ("Iranian government"), 1 was kept. A sweep of all the items for the same patterns then dropped 12 more, cut 2 again and renamed 1 speaker. The cut lists give the reason of each dropped item, and the [guidelines](../../docs/guidelines.md) the rules decided.
