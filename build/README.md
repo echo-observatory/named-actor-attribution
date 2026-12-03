@@ -18,7 +18,7 @@ How the items of [`items.jsonl`](../items.jsonl) were made, with the record of t
 | [`cuts/`](cuts/) | The cut lists: the passages kept as items, their reviews, and the items dropped, with the reason. |
 | [`splits.json`](splits.json) | The split, dev or test, of each source document, with the seed and procedure that drew it (spec §9). |
 | [`agreement/`](agreement/) | The agreement sample, the codebook given to the second annotator, their labels and the results. |
-| [`prototypes.json`](prototypes.json) | The ids of the prototypes, five dev items per tier, from which `prototypes.md` is written. |
+| [`prototypes.json`](prototypes.json) | The ids of the prototypes, five dev items per tier, which `dev.md` marks. |
 | [`prompts/`](prompts/) | The models used for drafting, and the miss-check prompt. |
 | [`annotator/annotator.html`](annotator/annotator.html) | The annotation page: a single HTML file with no dependencies. |
 | [`markup.md`](markup.md), [`drafting.md`](drafting.md), [`cutting.md`](cutting.md) | The markup format, how documents are drafted and miss-checked, and how items are cut and reviewed. |

@@ -7,13 +7,15 @@ It is the task of Karaage's attribution step, and the [`evals`](https://github.c
 
 **Version 1.1.0:** 372 items and 497 gold segments, in [`items.jsonl`](items.jsonl). The texts are CC BY; the annotations are CC BY 4.0.
 
+**To see what it holds, read [`dev.md`](dev.md):** the 75 items of the dev split, by tier, with the text attributed to each actor highlighted.
+
 ## Files
 
 | Path | What it holds |
 | --- | --- |
 | [`items.jsonl`](items.jsonl) | The dataset: one item per line. |
 | [`tiers.md`](tiers.md) | The tiers: what each one asks for, its counts per split, and how far two humans agree on it. |
-| [`prototypes.md`](prototypes.md) | Five dev items per tier, as plain text and annotated. |
+| [`dev.md`](dev.md) | The dev items, readable, by tier, with five prototypes per tier marked. The test items aren't shown. |
 | [`CHANGELOG.md`](CHANGELOG.md) | The versions of the dataset. |
 | [`docs/specification.md`](docs/specification.md) | The definition of the dataset: task, difficulty levels and tiers, format, scoring, splits and versions. |
 | [`docs/guidelines.md`](docs/guidelines.md) | The annotation guidelines, with the decisions taken on hard cases: what counts as a segment, where it ends, how speakers are named. |

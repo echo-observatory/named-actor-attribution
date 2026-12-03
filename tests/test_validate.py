@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from named_actor_attribution import cli, items, markup, validate
+from named_actor_attribution import cli, dev_items, items, markup, validate
 
 
 def make(k=0, tier="T1", split="test", **changes):
@@ -83,16 +83,36 @@ def test_validate_command(tmp_path, capsys):
     assert "no agreement sample given" in out and "1 items" in out
 
 
-def test_prototypes_command(tmp_path, capsys):
+def test_dev_items_command(tmp_path, capsys):
     its = [make(k, tier, "dev") for tier in ("T0", "T1", "T2", "T4", "T5", "T6", "T7") for k in range(5)]
     its += [make(k, "T2", "dev") | {"item_id": f"T3-dev-{k}", "tier": "T3"} for k in range(5)]
-    path, chosen, out = tmp_path / "items.jsonl", tmp_path / "chosen.json", tmp_path / "p.md"
+    its += [make(0, "T1", "test")]
+    path, chosen, out = tmp_path / "items.jsonl", tmp_path / "chosen.json", tmp_path / "dev.md"
     path.write_text("".join(json.dumps(i) + "\n" for i in its), encoding="utf-8")
     ids = {t: [f"{t}-dev-{k}" for k in range(5)] for t in ("T0", "T1", "T2", "T3", "T4", "T5", "T6", "T7")}
     chosen.write_text(json.dumps(ids), encoding="utf-8")
-    assert cli.main(["prototypes", str(path), str(chosen), "--out", str(out)]) == 0
+    assert cli.main(["dev-items", str(path), "--prototypes", str(chosen), "--out", str(out)]) == 0
     text = out.read_text(encoding="utf-8")
-    assert '“<seg speaker="Anna Berg" d="D1" r="R1">The lab is ready</seg>,” said' in text and text.count("```xml") == 40
+    assert '> “<mark title="Anna Berg (D1, R1)">The lab is ready</mark>,” said Anna Berg.' in text
+    assert "<mark>highlighted</mark>: Anna Berg (person)" in text and "T1-test-0" not in text
+    assert text.count("· prototype") == 40 and "Caps: D2, R2, up to 3 speakers, up to 150 words." in text
     ids["T1"][0] = "T2-dev-0"
     chosen.write_text(json.dumps(ids), encoding="utf-8")
-    assert cli.main(["prototypes", str(path), str(chosen), "--out", str(out)]) == 1 and "T2-dev-0" in capsys.readouterr().out
+    assert cli.main(["dev-items", str(path), "--prototypes", str(chosen), "--out", str(out)]) == 1
+    assert "T2-dev-0" in capsys.readouterr().out
+
+
+def test_dev_items_styles_and_escapes():
+    text = "Berg said *the* lab <works>.\n\n“It does,” said Holm."
+    item = make(0, "T2", "dev") | {"tier": "T3", "text": text, "speakers": [
+        {"speaker_id": "S1", "canonical_name": "Anna Berg", "type": "person"},
+        {"speaker_id": "S2", "canonical_name": "Tomas Holm", "type": "person"}]}
+    a, h = text.index("*the*"), text.index("It does")
+    item["segments"] = [
+        {"segment_id": "G1", "speaker_id": "S1", "start": a, "end": text.index("."), "text": "", "detection_level": "D2", "reference_level": "R1"},
+        {"segment_id": "G2", "speaker_id": "S2", "start": h, "end": h + 7, "text": "", "detection_level": "D1", "reference_level": "R1"}]
+    item["distractors"] = []
+    lines = dev_items._text(item)
+    assert lines == ['> Berg said <mark title="Anna Berg (D2, R1)">\\*the\\* lab &lt;works&gt;</mark>.', ">",
+                     '> “<mark title="Tomas Holm (D1, R1)"><ins>It does</ins></mark>,” said Holm.']
+

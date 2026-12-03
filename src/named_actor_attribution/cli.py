@@ -9,6 +9,7 @@ import json
 import sys
 from pathlib import Path
 
+from . import dev_items
 from . import evaluate as ev
 from . import items as items_mod
 from . import markup
@@ -89,10 +90,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("items", type=Path, help="the items, as JSONL (from naa cut --splits … --out)")
     p.add_argument("--agreement", type=Path, default=Path("build/agreement/sample.json"), help="the agreement sample (default: build/agreement/sample.json)")
 
-    p = sub.add_parser("prototypes", help="write the prototypes: 5 dev items per tier, as plain text and annotated (spec §4)")
+    p = sub.add_parser("dev-items", help="write dev.md: the dev items in readable Markdown, by tier, with the prototypes marked (spec §4)")
     p.add_argument("items", type=Path, help="the items, as JSONL")
-    p.add_argument("chosen", type=Path, help="the ids of the prototypes by tier, as JSON")
-    p.add_argument("--out", type=Path, default=Path("prototypes.md"), help="the file to write (default: prototypes.md)")
+    p.add_argument("--prototypes", type=Path, default=Path("build/prototypes.json"), help="the ids of the prototypes by tier, as JSON (default: build/prototypes.json)")
+    p.add_argument("--out", type=Path, default=Path("dev.md"), help="the file to write (default: dev.md)")
 
     p = sub.add_parser("adapt", help="create an adapted passage as a document of its own (build/cutting.md)")
     p.add_argument("draft", type=Path, help="the adaptation, as JSON")
@@ -105,7 +106,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--force", action="store_true", help="check again a document that already has miss-check-by")
 
     args = parser.parse_args(argv)
-    commands = {"misscheck": _misscheck, "runs": _runs, "cut": _cut, "assign-splits": _assign_splits, "agreement": _agreement, "evaluate": _evaluate, "validate": _validate, "prototypes": _prototypes, "review": _review, "adapt": _adapt, "new": _new, "apply": _apply, "check": _check, "rehash": _rehash, "page": _page, "split": _split}
+    commands = {"misscheck": _misscheck, "runs": _runs, "cut": _cut, "assign-splits": _assign_splits, "agreement": _agreement, "evaluate": _evaluate, "validate": _validate, "dev-items": _dev_items, "review": _review, "adapt": _adapt, "new": _new, "apply": _apply, "check": _check, "rehash": _rehash, "page": _page, "split": _split}
     return commands[args.command](args)
 
 
@@ -451,34 +452,14 @@ def _validate(args) -> int:
     return 1 if problems else 0
 
 
-def _inline(item: dict) -> str:
-    """An item's text with its spans marked in it, speakers by name."""
-    names = {s["speaker_id"]: s["canonical_name"] for s in item["speakers"]}
-    marks = [(s["start"], s["end"], f'<seg speaker="{names[s["speaker_id"]]}" d="{s["detection_level"]}" r="{s["reference_level"]}">', "</seg>")
-             for s in item["segments"]]
-    marks += [(a, b, f'<dis type="{d["type"]}">', "</dis>") for d in item["distractors"] for a, b in d["spans"]]
-    text, out, pos = item["text"], [], 0
-    for a, b, opening, closing in sorted(marks):
-        out += [text[pos:a], opening, text[a:b], closing]
-        pos = b
-    return "".join(out) + text[pos:]
-
-
-def _prototypes(args) -> int:
-    by_id = {i["item_id"]: i for i in map(json.loads, args.items.read_text(encoding="utf-8").splitlines())}
-    chosen = json.loads(args.chosen.read_text(encoding="utf-8"))
-    out = ["# Prototypes", "", "Five items per tier, from the `dev` split, each as plain text and annotated (spec §4). Written by `naa prototypes`.", ""]
-    for tier in ev.TIERS:
-        ids = chosen.get(tier, [])
-        wrong = [k for k in ids if k not in by_id or by_id[k]["tier"] != tier or by_id[k]["split"] != "dev"]
-        if len(ids) != 5 or wrong:
-            print(f"error: {tier} needs 5 dev items; has {len(ids)}" + (f", of which not dev {tier}: {', '.join(wrong)}" if wrong else ""))
-            return 1
-        out += [f"## {tier}", ""]
-        for k in ids:
-            i = by_id[k]
-            out += [f"**{k}** ({i['source']['license']}. {i['source']['attribution_line']})", "", "```text", i["text"], "```", "", "```xml", _inline(i), "```", ""]
-    args.out.write_text("\n".join(out), encoding="utf-8")
+def _dev_items(args) -> int:
+    all_items = [json.loads(line) for line in args.items.read_text(encoding="utf-8").splitlines() if line.strip()]
+    try:
+        page = dev_items.render(all_items, json.loads(args.prototypes.read_text(encoding="utf-8")))
+    except dev_items.DevItemsError as e:
+        print(f"error: {e}")
+        return 1
+    args.out.write_text(page, encoding="utf-8")
     return 0
 
 
