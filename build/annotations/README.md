@@ -1,6 +1,6 @@
 # Annotated documents
 
-One file per source document, in the [markup format](../docs/markup.md). The texts come from [`global-voices-cheese-181`](https://github.com/echo-observatory/obs-test-datasets/tree/main/global-voices-cheese-181) [`wikinews-quote-rich-100`](https://github.com/echo-observatory/obs-test-datasets/tree/main/wikinews-quote-rich-100) and [`wikinews-repeated-claims-iran-nuclear-59`](https://github.com/echo-observatory/obs-test-datasets/tree/main/wikinews-repeated-claims-iran-nuclear-59) in `obs-test-datasets`, unchanged.
+One file per source document, in the [markup format](../markup.md). The texts come from [`global-voices-cheese-181`](https://github.com/echo-observatory/obs-test-datasets/tree/main/global-voices-cheese-181) [`wikinews-quote-rich-100`](https://github.com/echo-observatory/obs-test-datasets/tree/main/wikinews-quote-rich-100) and [`wikinews-repeated-claims-iran-nuclear-59`](https://github.com/echo-observatory/obs-test-datasets/tree/main/wikinews-repeated-claims-iran-nuclear-59) in `obs-test-datasets`, unchanged.
 
 Files ending in `-a1`, `-a2`… are passages adapted from the document of the same name, to make them simpler (spec §5.1). Each records the passage it comes from and what was changed.
 

@@ -2,7 +2,7 @@
 
 ## About this repo
 
-Builds a tiered English eval dataset for attributing text segments to named actors (the task of Karaage's attribution step), for use in the `evals` repo. `specification.md` is the dataset specification.
+A tiered English eval dataset for attributing text segments to named actors (the task of Karaage's attribution step), used in the `evals` repo. `docs/specification.md` is the dataset specification. What is published sits at the root and in `docs/`; how the dataset is built sits in `build/`.
 
 ## Pipeline context
 

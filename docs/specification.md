@@ -2,9 +2,11 @@
 
 19 November 2026 · Mathieu Jacomy
 
+This specification defines the dataset: the task (§2), the difficulty levels and tiers (§3, §4), the data format (§6), the scoring (§8), and the splits and versions (§9). §5 and §7 say how items are made and checked, and §10 what a version must pass before it is released. It was written before the dataset was built, and updated with the decisions taken while building it. The building itself is in [`build/`](../build/).
+
 ## 1. Purpose
 
-Build a small, frozen English eval dataset that tracks whether an AI system gets better or worse, version to version, at one task: finding the text segments that express what a named actor said, wrote, believes or intends, and attributing each segment to that actor. The dataset is split into **8 difficulty tiers (T0–T7)** so a report can tell apart a system that is weak everywhere from one that is good on easy cases and bad on hard ones.
+A small, frozen English eval dataset that tracks whether an AI system gets better or worse, version to version, at one task: finding the text segments that express what a named actor said, wrote, believes or intends, and attributing each segment to that actor. The dataset is split into **8 difficulty tiers (T0–T7)** so a report can tell apart a system that is weak everywhere from one that is good on easy cases and bad on hard ones.
 
 The dataset is **not** for training, for large-scale benchmarking, or for evaluating alias detection. Sourcing the texts is out of scope of this spec; any source works if it meets §5 and the license rule in §6.
 
@@ -141,12 +143,13 @@ One JSON object per item, one item per line (`items.jsonl`). Character offsets a
 
 ```json
 {
-  "item_id": "t4-0012",
+  "item_id": "invented-lab-03",
   "tier": "T4",
+  "tier_breaks": ["D", "R"],
   "split": "dev",
   "text": "Anna Berg, who leads the lab, was upbeat. “The equipment is ready,” she said. “We only need the permits.”",
   "word_count": 19,
-  "source": {"url": "https://…", "title": "…", "publisher": "…", "date": "2026-03-02", "start_offset": 1840, "adapted": false, "adaptation": null, "license": "CC BY 4.0", "attribution_line": "…"},
+  "source": {"url": "https://…", "title": "…", "date": "2026-03-02", "publisher": "…", "license": "CC BY 4.0", "attribution_line": "…", "document": "invented-lab", "start_offset": 1840, "adapted": false, "adaptation": null},
   "speakers": [
     {"speaker_id": "S1", "canonical_name": "Anna Berg", "type": "person"}
   ],
@@ -163,6 +166,8 @@ One JSON object per item, one item per line (`items.jsonl`). Character offsets a
 
 Field rules:
 
+- `item_id` is the id of the source document the item is cut from, then the item's number in that document (`invented-lab-03`). `source.document` is that document, and `source.start_offset` where the passage starts in its text.
+- `tier_breaks`: the columns in which the item breaks a cap of the tier below (`D`, `R`, `speakers`, `words`, §4).
 - `type` is `person` or `organization`. Per segment, the released item records only its boundaries, its speaker and its two levels. Cues and name mentions guide the annotators and the levels and are not part of the released item, but the working annotations may keep their spans (§7).
 - `distractors` entries: `{"type": "<§5.3 type>", "spans": [[s, e]], "note": "…"}`.
 - `source.license`: use texts whose license allows redistribution of the dataset (CC BY, CC0 or public domain), and fill `attribution_line` as the license requires.
@@ -173,7 +178,7 @@ The system returns segments of the same kind as the gold segments, without the t
 
 ```json
 {
-  "item_id": "t4-0012",
+  "item_id": "invented-lab-03",
   "segments": [
     {"start": 43, "end": 65, "speaker": "Anna Berg"},
     {"start": 79, "end": 103, "speaker": "Anna Berg"}
@@ -243,22 +248,24 @@ This gives about 200 items and 350 gold segments in total; low tiers need many s
 | Deliverable | Content |
 | --- | --- |
 | `items.jsonl` | All items in the gold format (§6), with `tier` and `split` |
-| `guidelines.md`, `prototypes.md` | Annotation guidelines (§7), and 5 prototypes per tier from `dev` |
+| `docs/guidelines.md`, `prototypes.md` | Annotation guidelines (§7), and 5 prototypes per tier from `dev` |
 | `tiers.md` | The tier table (§4) and level definitions (§3), with per-tier counts and human agreement |
 | `naa cut` | Computes D/R-derived tiers from tags, and which caps of the tier below each item breaks. `naa validate` fails if a stored tier disagrees |
 | `naa validate` | Runs every check below that a script can |
 | `naa evaluate` | Implements §8: input = gold + system output files; output = metrics table per tier (CSV) |
-| `prompts/` | Drafting and miss-check prompts, with model names and versions |
+| `build/prompts/` | Drafting and miss-check prompts, with model names and versions |
 | `README.md` + `CHANGELOG.md` | Dataset card (sources, licenses, attribution lines, procedure, known limits) and version log |
 
 The dataset is accepted when all of these hold (`naa validate` checks them, except the parts that need people):
 
-- [ ] Every segment's offsets reproduce its `text` exactly; gold segments do not overlap and are maximal runs (§2): no two same-speaker gold segments are separated only by whitespace and punctuation; no segment is empty after boundary trimming (§8.1).
-- [ ] Every speaker's `canonical_name` occurs in `text`, verbatim or with only a quoted or bracketed nickname inside it (§2); no two speakers have the same canonical name after normalization, and no speaker's name forms in the item conflict (§2).
-- [ ] Every gold segment has a D and R level; every item's stored tier equals the computed tier; word counts respect the tier caps; in each tier T2–T7, at least half of the items break the tier below on its main added difficulty (§4).
-- [ ] No item contains a nested or joint attribution (`annotation.nested_checked` is true on every item).
-- [ ] Per-tier and per-split minimums of §9 are met; ≥ 30% of T1–T7 items have a distractor; all distractor types occur.
-- [ ] Every item has a license allowing redistribution and an attribution line.
-- [ ] Every item has `reviewed_by` filled; the agreement sample exists for every tier and its results are in `tiers.md`.
-- [ ] `evaluate.py` scores the gold against itself at 1.0 on every metric, and an empty prediction file at 0 recall.
-- [ ] Dev and test share no source document.
+- [x] Every segment's offsets reproduce its `text` exactly; gold segments do not overlap and are maximal runs (§2): no two same-speaker gold segments are separated only by whitespace and punctuation; no segment is empty after boundary trimming (§8.1).
+- [x] Every speaker's `canonical_name` occurs in `text`, verbatim or with only a quoted or bracketed nickname inside it (§2); no two speakers have the same canonical name after normalization, and no speaker's name forms in the item conflict (§2).
+- [x] Every gold segment has a D and R level; every item's stored tier equals the computed tier; word counts respect the tier caps; in each tier T2–T7, at least half of the items break the tier below on its main added difficulty (§4).
+- [x] No item contains a nested or joint attribution (`annotation.nested_checked` is true on every item).
+- [x] Per-tier and per-split minimums of §9 are met; ≥ 30% of T1–T7 items have a distractor; all distractor types occur.
+- [x] Every item has a license allowing redistribution and an attribution line.
+- [x] Every item has `reviewed_by` filled; the agreement sample exists for every tier and its results are in `tiers.md`.
+- [x] `evaluate.py` scores the gold against itself at 1.0 on every metric, and an empty prediction file at 0 recall.
+- [x] Dev and test share no source document.
+
+Versions 1.0.0 and 1.1.0 pass them all: `naa validate` reports no problem, and the parts that need people were checked when the items were reviewed.

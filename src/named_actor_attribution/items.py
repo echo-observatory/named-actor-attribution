@@ -1,7 +1,7 @@
 """Cutting reviewed documents into dataset items, and computing their tiers (spec §4–§6).
 
 A cut list names, for one document, the passages to keep: each by its first and last words,
-with the item's levels where they differ from the document's (see docs/cutting.md).
+with the item's levels where they differ from the document's (see build/cutting.md).
 """
 
 from __future__ import annotations

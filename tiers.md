@@ -1,6 +1,6 @@
 # Tiers
 
-The tiers of v1.0: what they ask for, what they hold, and how far two humans agree on them. The definitions are those of the [specification](specification.md) (§3, §4).
+The tiers of v1.0: what they ask for, what they hold, and how far two humans agree on them. The definitions are those of the [specification](docs/specification.md) (§3, §4).
 
 ## The ladder
 
@@ -43,7 +43,7 @@ An item's tier is the lowest one whose caps it meets on every column. `naa cut` 
 
 ## Human agreement
 
-Between the gold and a second annotator, on their first pass ([`agreement/`](agreement/)). It is the ceiling of each tier: a system scoring above it is not better than a human there.
+Between the gold and a second annotator, on their first pass ([`build/agreement/`](build/agreement/)). It is the ceiling of each tier: a system scoring above it is not better than a human there.
 
 | Tier | Items | Gold segments | Detection F1 | Speaker accuracy | Joint F1 |
 | --- | --- | --- | --- | --- | --- |

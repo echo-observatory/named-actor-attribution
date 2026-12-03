@@ -16,8 +16,8 @@ from pathlib import Path
 from . import markup
 
 ROOT = Path(__file__).resolve().parents[2]
-PROMPT = ROOT / "prompts" / "miss-check.md"
-GUIDELINES = ROOT / "guidelines.md"
+PROMPT = ROOT / "build" / "prompts" / "miss-check.md"
+GUIDELINES = ROOT / "docs" / "guidelines.md"
 DEFAULT_MODEL = "deepseek/deepseek-v4-pro-0813"
 URL = "https://openrouter.ai/api/v1/chat/completions"
 KEY_NAMES = ("NAA_API_KEY",)

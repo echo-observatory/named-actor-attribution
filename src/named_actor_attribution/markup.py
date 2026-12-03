@@ -1,4 +1,4 @@
-"""The working markup format: one annotated source document per file (see docs/markup.md).
+"""The working markup format: one annotated source document per file (see build/markup.md).
 
 Offsets are in Unicode code points, which is what Python string indices count.
 """
@@ -495,7 +495,7 @@ def rehash(markup: str) -> str:
 
 
 def apply_draft(doc: Document, draft: dict) -> tuple[Document, list[str]]:
-    """Annotate a document from a draft that quotes each span's text (see docs/drafting.md).
+    """Annotate a document from a draft that quotes each span's text (see build/drafting.md).
 
     Returns the annotated document and the problems found (a text not found, or found several
     times without saying which). Existing speakers and spans are replaced.

@@ -1,51 +1,75 @@
 # named-actor-attribution
 
-Builds a small, frozen English eval dataset for one task: finding the text segments that express what a named actor said, wrote, believes or intends, and attributing each one to that actor.
-The items are graded into 8 difficulty tiers, so that an eval shows where a system starts to fail, not only how well it does overall.
-This is the task of Karaage's attribution step.
+A small, frozen English eval dataset for one task: finding the text segments that express what a named actor said, wrote, believes or intends, and attributing each one to that actor.
+Its items are graded into 8 difficulty tiers, so that an eval shows where a system starts to fail, not only how well it does overall.
 
-A side project, not a pipeline component: the dataset will be used later in evals in the [`evals`](https://github.com/echo-observatory/evals) repo, and possibly published in some form in `obs-test-datasets`.
+It is the task of Karaage's attribution step, and the [`evals`](https://github.com/echo-observatory/evals) repo scores Karaage against it.
 
-Version 1.1.0: 372 items, 497 gold segments. [`items.jsonl`](items.jsonl) is the dataset; the [dataset card](#dataset-card) says what it is and isn't.
+**Version 1.1.0:** 372 items and 497 gold segments, in [`items.jsonl`](items.jsonl). The texts are CC BY; the annotations are CC BY 4.0.
 
-## Contents
+## Files
 
 | Path | What it holds |
 | --- | --- |
-| [`items.jsonl`](items.jsonl) | The dataset, one item per line, in the format of spec §6. |
-| [`tiers.md`](tiers.md), [`prototypes.md`](prototypes.md) | The tiers, with their counts and human agreement, and five dev items per tier. |
+| [`items.jsonl`](items.jsonl) | The dataset: one item per line. |
+| [`tiers.md`](tiers.md) | The tiers: what each one asks for, its counts per split, and how far two humans agree on it. |
+| [`prototypes.md`](prototypes.md) | Five dev items per tier, as plain text and annotated. |
 | [`CHANGELOG.md`](CHANGELOG.md) | The versions of the dataset. |
-| [`guidelines.md`](guidelines.md) | The annotation guidelines, for the drafting model, reviewers and second annotators. |
-| [`specification.md`](specification.md) | The dataset specification: task, difficulty levels and tiers, item construction, data format, annotation procedure, scoring, and deliverables. |
-| [`docs/markup.md`](docs/markup.md) | The markup format: the working format of annotations, one source document per file, with spans marked in the text. |
-| [`annotations/`](annotations/) | Annotated documents in the markup format, with their licence and credits. |
-| [`docs/drafting.md`](docs/drafting.md), [`prompts/`](prompts/) | How documents are drafted and miss-checked, the draft format that `naa apply` reads, and the miss-check prompt. |
-| [`cuts/`](cuts/), [`docs/cutting.md`](docs/cutting.md) | The cut lists, which name the passages kept as items, and how cutting works. |
-| [`splits.json`](splits.json) | The split, dev or test, of each source document, with the seed and procedure that drew it (spec §9). |
-| [`agreement.json`](agreement.json), [`agreement/`](agreement/) | The items of the agreement sample (spec §7), and the record of it: the gold as it was, the second annotator's labels, and the results. |
-| [`annotator/annotator.html`](annotator/annotator.html) | The annotation page: a single HTML file with no dependencies (see [Annotation page](#annotation-page)). |
-| [`docs/evaluation.md`](docs/evaluation.md) | Scoring a system, or a second annotator, against the gold. |
-| [`src/named_actor_attribution/`](src/named_actor_attribution/), [`tests/`](tests/) | The `naa` command line, and its tests. |
+| [`docs/specification.md`](docs/specification.md) | The definition of the dataset: task, difficulty levels and tiers, format, scoring, splits and versions. |
+| [`docs/guidelines.md`](docs/guidelines.md) | The annotation guidelines, with the decisions taken on hard cases: what counts as a segment, where it ends, how speakers are named. |
+| [`docs/evaluation.md`](docs/evaluation.md) | Scoring a system against the gold. |
+| [`docs/releasing.md`](docs/releasing.md) | Publishing a new version. |
+| [`build/`](build/) | How the dataset was built: the annotated documents, the cut lists, the prompts, the annotation page and the agreement record. |
+| [`src/named_actor_attribution/`](src/named_actor_attribution/), [`tests/`](tests/) | The `naa` command line: the evaluator, and the tools that build the dataset. |
 
-## Plan
+## The task
 
-1. **Annotate whole source documents** in the [markup format](docs/markup.md): Claude drafts them, and a DeepSeek model on OpenRouter looks for missed segments (spec §7).
-2. **Cut items** from the documents by computed tier, adapting low-tier passages where needed (spec §5.1).
-3. **Review the items in an annotation page:** a self-contained HTML page that shows the segments highlighted by speaker, and lets a reviewer change boundaries, add segments, assign or rename speakers, and set distractors. Corrections go back into the documents. The same page can be sent to other annotators, who annotate from scratch and send back the file it saves. No account or server is needed.
-4. **Freeze** the dataset in this repo: validation, the agreement sample, splits, and a version (spec §9–§10).
+A system reads the plain text of an item and returns non-overlapping character ranges, each attributed to one named person or organization by its canonical name: the fullest name the item gives, without titles. Text outside these ranges is not attributed to anyone named, which covers narration, the author's voice, unnamed sources and documents. The full definition is in the [specification](docs/specification.md), §2; "spec §N" below refers to its sections.
 
-## Inputs
+## Format
 
-Corpora of English texts whose license allows redistribution, from `obs-test-datasets`:
-- [`global-voices-cheese-181`](https://github.com/echo-observatory/obs-test-datasets/tree/main/global-voices-cheese-181) (CC BY 3.0): mostly blog roundups, rich in block quotes and tweets, so it suits the higher tiers;
-- [`wikinews-quote-rich-100`](https://github.com/echo-observatory/obs-test-datasets/tree/main/wikinews-quote-rich-100) (CC BY 2.5 or 4.0): news articles chosen for their quotes, mostly inline ("…,” said X), with several named speakers per article. Not `wikinews-piracy-30`, which is Karaage's development set.
-- [`wikinews-repeated-claims-iran-nuclear-59`](https://github.com/echo-observatory/obs-test-datasets/tree/main/wikinews-repeated-claims-iran-nuclear-59) (CC BY 2.5 or 4.0): short news items on Iran's nuclear programme, with many officials and governments as speakers. Its items go to the `test` split only, since that set is meant to stay blind for repeated-claims evaluation.
+An item (spec §6), here a short dev item of tier T4:
 
-No Retriever data: the dataset is meant to be published.
+```json
+{
+  "item_id": "wikinews-quote-rich-100-38-05",
+  "tier": "T4",
+  "tier_breaks": ["D"],
+  "split": "dev",
+  "text": "\"I’ve written off Google’s competition as a threat to Google’s long-term market share gains,\" said Jordan Rohan of RBC Capital Markets. \"But I haven’t written off Google’s own ability to stretch too far and try to do too much. Ultimately, that is the biggest risk in the Google story.\"",
+  "word_count": 49,
+  "source": {"url": "https://en.wikinews.org/wiki/Google_to_invest_in_alternative_energy", "title": "Google to invest in alternative energy", "date": "2007-11-28", "publisher": "Wikinews", "license": "CC BY 2.5", "attribution_line": "“Google to invest in alternative energy”, by Wikinews contributors (2007-11-28), licensed under CC BY 2.5: https://en.wikinews.org/wiki/Google_to_invest_in_alternative_energy. Converted to plain text.", "document": "wikinews-quote-rich-100-38", "start_offset": 1479, "adapted": false, "adaptation": null},
+  "speakers": [{"speaker_id": "S1", "canonical_name": "Jordan Rohan", "type": "person"}],
+  "segments": [
+    {"segment_id": "G1", "speaker_id": "S1", "start": 1, "end": 91, "text": "I’ve written off Google’s competition as a threat to Google’s long-term market share gains", "detection_level": "D1", "reference_level": "R1"},
+    {"segment_id": "G2", "speaker_id": "S1", "start": 137, "end": 284, "text": "But I haven’t written off Google’s own ability to stretch too far and try to do too much. Ultimately, that is the biggest risk in the Google story.", "detection_level": "D3", "reference_level": "R1"}
+  ],
+  "distractors": [],
+  "annotation": {"drafted_by": "claude-opus-5-5", "miss_check_by": "deepseek/deepseek-v4-pro-0813", "reviewed_by": "Mathieu", "second_annotator": null, "nested_checked": true, "notes": ""}
+}
+```
 
-## Outputs
+- **Offsets** are in Unicode code points, 0-based, end excluded, into `text` as stored. Paragraphs are separated by a blank line.
+- **`segments`** are the gold, with the detection (D1–D5) and reference (R1–R6) levels that set the item's `tier` (spec §3, §4). `tier_breaks` says which caps of the tier below the item breaks.
+- **`distractors`** mark text that a careless system might attribute to a named actor, by type, such as `unnamed_source` (spec §5.3). They are not exhaustive, and only serve to break down errors.
+- **`source`** gives the licence and the credit line to reuse the text with.
 
-The deliverables listed in spec §10, mainly `items.jsonl`: one item per line, with its text, speakers, gold segments, difficulty levels and distractors (format in spec §6). Also an evaluator that scores a system's output against the gold (spec §8).
+A system's output for that item, one line per item:
+
+```json
+{"item_id": "wikinews-quote-rich-100-38-05", "segments": [{"start": 1, "end": 91, "speaker": "Jordan Rohan"}, {"start": 137, "end": 284, "speaker": "Jordan Rohan"}]}
+```
+
+## Scoring
+
+Requires Python 3.12 or later and [uv](https://docs.astral.sh/uv/). The evaluator has no dependencies beyond the standard library.
+
+```bash
+uv sync
+uv run naa evaluate items.jsonl predictions.jsonl --split test --out metrics.csv
+```
+
+The headline is joint F1 and joint precision per tier: a gold segment counts as found only with the right speaker (spec §8). Score the test split in aggregate only, and look into errors on dev; compare scores within one version of the dataset. [`docs/evaluation.md`](docs/evaluation.md) has the details, and the use from Python.
 
 ## Dataset card
 
@@ -53,15 +77,17 @@ The deliverables listed in spec §10, mainly `items.jsonl`: one item per line, w
 
 372 items in 8 difficulty tiers, with 497 gold segments and 194 distractors: short passages of English news and blog roundups published between 2005 and 2025. [`tiers.md`](tiers.md) gives the counts per tier and split.
 
-- **Splits:** 75 items in dev, 297 in test. Dev is free to use. Test is scored in aggregate only, and never inspected item by item (spec §9). Documents were drawn at random, and all the items of a document are in one split; [`splits.json`](splits.json) has the seed.
-- **Sources and licences:** Global Voices, 156 items, CC BY 3.0; Wikinews, 216 items, CC BY 2.5 or 4.0. Each item has its licence, URL and credit line (`source`), and [`annotations/README.md`](annotations/README.md) credits every document. 27 items are adapted: they say so, with the edit.
+- **Splits:** 75 items in dev, 297 in test. Dev is free to use. Test is scored in aggregate only, and never inspected item by item (spec §9). Documents were drawn at random, and all the items of a document are in one split; [`build/splits.json`](build/splits.json) has the seed.
+- **Sources and licences:** Global Voices, 156 items, CC BY 3.0; Wikinews, 216 items, CC BY 2.5 or 4.0. Each item has its licence, URL and credit line (`source`), and [`build/annotations/README.md`](build/annotations/README.md) credits every document. 27 items are adapted: they say so, with the edit.
 
 ### How it was made
 
-1. **Drafted** by Claude Opus 5.5: segments, speakers, distractors, levels, and the choice of passages ([`prompts/drafting.md`](prompts/drafting.md)).
+The building is in [`build/`](build/), with its record and tools.
+
+1. **Drafted** by Claude Opus 5.5: segments, speakers, distractors, levels, and the choice of passages ([`build/prompts/drafting.md`](build/prompts/drafting.md)).
 2. **Miss-checked** by DeepSeek V4 Pro, which flags what a draft may have missed.
 3. **Reviewed** by one person, item by item: everything but the levels.
-4. **Compared** with a second annotator, who labelled 80 items from plain text ([`agreement/`](agreement/)). Speaker accuracy was at least 0.90 in every tier. The gold was then corrected, and 24 items were dropped.
+4. **Compared** with a second annotator, who labelled 80 items from plain text ([`build/agreement/`](build/agreement/)). Speaker accuracy was at least 0.90 in every tier. The gold was then corrected, and 24 items were dropped.
 
 ### Known limits
 
@@ -76,85 +102,13 @@ The deliverables listed in spec §10, mainly `items.jsonl`: one item per line, w
 - **Narrow sources.** Two publishers, and 80 test items from a corpus on Iran's nuclear programme. These are test-only, to keep another evaluation blind.
 - **Public text.** The articles are on the web, so systems may have seen them in training, though not the labels.
 
-## Setup
-
-Requires Python 3.12 or later and [uv](https://docs.astral.sh/uv/). The command line has no dependencies beyond the standard library.
+## Tests
 
 ```bash
-uv sync
 uv run pytest
 ```
 
 The tests of the annotation page run its self-test in headless Chrome or Chromium, and are skipped when neither is found. Set `CHROME` to the browser's path if it isn't found on its own.
-
-## Commands
-
-```bash
-# Create blank documents from a corpus, ready to annotate (writes annotations/<source>-<id>.xml)
-uv run naa new ../obs-test-datasets/global-voices-cheese-181/articles.jsonl 483946 766250
-
-# Annotate a document from a draft that quotes each span (docs/drafting.md)
-uv run naa apply annotations/global-voices-cheese-181-483946.xml draft.json
-
-# Ask a second model for missed segments and doubts (docs/drafting.md); needs an OpenRouter key, NAA_API_KEY, in .env
-uv run naa misscheck annotations/global-voices-cheese-181-483946.xml
-
-# Check documents: exits 1 if any has an error
-uv run naa check annotations/*.xml
-
-# Accept a deliberate change to a document's text
-uv run naa rehash annotations/global-voices-cheese-181-483946.xml
-
-# Write documents as JSONL records with offsets
-uv run naa export annotations/*.xml --out documents.jsonl
-
-# Create an adapted passage, as a document of its own (docs/cutting.md)
-uv run naa adapt adaptation.json
-
-# List documents' paragraphs, to choose the passages to cut
-uv run naa runs annotations/*.xml
-
-# Build the items from the cut lists, check them, and report their tiers
-uv run naa cut cuts/*.json --corpus ../obs-test-datasets/global-voices-cheese-181/articles.jsonl \
-  --corpus ../obs-test-datasets/wikinews-quote-rich-100/articles.jsonl \
-  --corpus ../obs-test-datasets/wikinews-repeated-claims-iran-nuclear-59/articles.jsonl --out items.jsonl --page items.html
-
-# Record the review of items saved from that page; corrections go back into their documents
-uv run naa review reviewed-items.xml
-
-# Assign source documents to dev or test at random, meeting the per-tier minimums of spec §9;
-# then fill each item's split when cutting
-uv run naa assign-splits cuts/*.json
-uv run naa cut cuts/*.json --splits splits.json --agreement agreement.json --out items.jsonl
-
-# Run the acceptance checks of spec §10, and write the prototypes
-uv run naa validate items.jsonl
-uv run naa prototypes items.jsonl prototypes.json
-
-# Draw the agreement sample, 20% of each tier, and build a blank page of its items for a second annotator
-uv run naa agreement cuts/*.json --page agreement-blank.html
-
-# Build a copy of the annotation page with documents built in, to send to an annotator;
-# --blank removes the annotation, for annotating from scratch
-uv run naa page annotations/a.xml annotations/b.xml --out to-send.html --blank
-
-# Split a file saved with the page's "Save all" into one file per document
-uv run naa split annotations-2026-11-20.xml --out second-annotator/
-```
-
-## Annotation page
-
-[`annotator/annotator.html`](annotator/annotator.html) opens in any browser, offline. Nothing leaves the page: it reads and writes files on your computer.
-
-- **Open** one or more markup files with Open…, or drop them on the page. In Chrome and Edge, Save writes back to the file you opened; in other browsers, it downloads the file.
-- **Read:** segments are coloured by speaker, with the speaker's name before each and the levels after; distractors are dashed, exclusions hatched. Labels can be hidden. The Checks panel lists the problems `naa check` would report; click one to go to its span.
-- **Edit:**
-  - select text, then pick a speaker in the toolbar (or press `1`–`9`) to make it a segment, or make it a distractor or an exclusion. Selections snap to whole words and drop surrounding quotation marks; hold Alt while selecting for exact characters;
-  - click a span to change its speaker, kind, levels, note or boundaries (◀ ▶ move an edge by a word, with Shift by a character), or delete it;
-  - in Speakers: rename, change the type, merge a speaker into another, or add one. "Use … as speaker" in the toolbar adds a speaker named after the selected text;
-  - set the document's status and your name in the header. Undo with Ctrl+Z.
-- **Unsaved work** is kept in the browser while you work, and offered back when the same document is opened again.
-- **Annotators** get a copy built with `naa page`, with the documents inside it. Several documents open as a list. "Save all" writes each document back to the file it was opened from, where the browser allows it (Chrome and Edge); documents built into the page, or opened in other browsers, are downloaded together as one file, to split with `naa split`.
 
 ## Licence
 
