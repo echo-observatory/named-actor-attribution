@@ -28,10 +28,10 @@ Any change to the items, the gold or the evaluator makes a new version, logged i
 
    Two checks need people, and are done in the item review: that no item holds a nested or joint attribution (the script only checks that `nested_checked` is set), and that no speaker's name forms conflict within an item.
 
-3. **Write the prototypes**, if dev items changed: five dev items per tier, whose ids are in [`build/prototypes.json`](../build/prototypes.json).
+3. **Write [`dev.md`](../dev.md)**, the readable dev items, if items changed. It marks the prototypes, five dev items per tier, whose ids are in [`build/prototypes.json`](../build/prototypes.json).
 
    ```bash
-   uv run naa prototypes items.jsonl build/prototypes.json
+   uv run naa dev-items items.jsonl
    ```
 
 4. **Update the documentation:** the counts in [`tiers.md`](../tiers.md) and in the dataset card of the [README](../README.md), the card's known limits, a CHANGELOG entry, and the version in `pyproject.toml`.

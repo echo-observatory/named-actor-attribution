@@ -87,7 +87,7 @@ An item can land in a tier for a reason other than the tier's main added difficu
 
 T0 items must contain at least one distractor (§5.3). T1–T7 items must contain at least one gold segment.
 
-**Prototypes.** The dataset documentation must give **5 prototypical examples per tier**, taken from the dataset's `dev` split, each shown as plain text and then as inline annotation. Until enough dev items are reviewed, the guidelines use invented examples instead. One invented illustration per tier, in the inline notation used throughout (`<seg speaker="…">`):
+**Prototypes.** The dataset documentation must give **5 prototypical examples per tier**, taken from the dataset's `dev` split, each shown with its annotation: `dev.md` shows every dev item and marks the prototypes. Until enough dev items are reviewed, the guidelines use invented examples instead. One invented illustration per tier, in the inline notation used throughout (`<seg speaker="…">`):
 
 - **T0:** Anna Berg met the minister on Tuesday. The lab will reopen in March, officials said. → no gold segment; "officials" is unnamed.
 - **T1:** “`<seg speaker="Anna Berg">`We will reopen the lab in March`</seg>`,” said Anna Berg.
@@ -248,7 +248,7 @@ This gives about 200 items and 350 gold segments in total; low tiers need many s
 | Deliverable | Content |
 | --- | --- |
 | `items.jsonl` | All items in the gold format (§6), with `tier` and `split` |
-| `docs/guidelines.md`, `prototypes.md` | Annotation guidelines (§7), and 5 prototypes per tier from `dev` |
+| `docs/guidelines.md`, `dev.md` | Annotation guidelines (§7), and the dev items with 5 prototypes per tier marked |
 | `tiers.md` | The tier table (§4) and level definitions (§3), with per-tier counts and human agreement |
 | `naa cut` | Computes D/R-derived tiers from tags, and which caps of the tier below each item breaks. `naa validate` fails if a stored tier disagrees |
 | `naa validate` | Runs every check below that a script can |
